@@ -67,6 +67,55 @@ static func replace_mentions_with_style(s: String, style_callback: Callable = Ca
 	return s
 
 
+## Wrangle whitespace in Evaluated element text to remove blank lines.
+static func normalize_string_spacing(text: String) -> String:
+	var re := RegEx.new()
+	re.compile("[ \t]*\n[ \t\n]*") # any run of whitespace containing a newline
+
+	var result := ""
+	var last_end := 0
+
+	for m in re.search_all(text):
+		var start := m.get_start()
+		var end := m.get_end()
+		result += text.substr(last_end, start - last_end)
+
+		# Look backwards from what we've built so far to find the "real"
+		# last character, skipping closing bbcode tags like [/b] or [/color]
+		var before := result.rstrip(" \t")
+		while before.ends_with("]"):
+			var open_idx := before.rfind("[")
+			if open_idx == -1:
+				break
+			before = before.substr(0, open_idx).rstrip(" \t")
+
+		# Also skip trailing quote characters (so "Vega". still counts)
+		while before.length() > 0 and before[before.length() - 1] in ["\"", "'", "\u201d", "\u2019"]:
+			before = before.substr(0, before.length() - 1)
+
+		var last_char := ""
+		if before.length() > 0:
+			last_char = before[before.length() - 1]
+
+		var is_sentence_end := last_char in [".", "!", "?", "\u2026"] # includes ellipsis char
+
+		if is_sentence_end:
+			result += "\n\n"
+		else:
+			result += " "
+
+		last_end = end
+
+	result += text.substr(last_end)
+	return result
+
+
+## Strips all non-text formatting from an Arcweave content string.
+static func get_plain_text(s: String) -> String:
+	var cleaned_string: String = clean_string(s)
+	return strip_bbcode(cleaned_string)
+
+
 ## Convert HTML tags from Arcweave to Godot RichTextLabel BBCode tags
 static func clean_string(s: String) -> String:
 	if s.is_empty():
