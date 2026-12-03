@@ -347,7 +347,7 @@ func make_choice(choice: Dictionary) -> ArcweaveElement:
 	return goto_element(target_id)
 
 
-# ******************** UNTESTED METHODS ********************
+# ******************** OTHER METHODS ********************
 
 ## Go back to previous element in history
 func go_back() -> ArcweaveElement:
@@ -364,6 +364,18 @@ func get_current_element() -> ArcweaveElement:
 	if state.current_element_id == "":
 		return null
 	return project.elements.get(state.current_element_id, null)
+
+
+## Returns uuid of current element.
+func get_current_element_id() -> String:
+	return state.current_element_id
+
+
+## Returns uuid of last visited element.
+func get_previous_element_id() -> String:
+	if state.element_history.size() == 0: return ""
+	var previous_id: String = state.element_history[state.element_history.size() - 1]
+	return previous_id
 
 
 ## Get element by ID
